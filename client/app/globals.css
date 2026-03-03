@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #2e7d32;
+  --color-primary-light: #a5d6a7;
+  --color-earth: #6d4c41;
+  --color-egg: #fafafa;
+  --color-dark: #1f2937;
+
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-urbanist);
+}
+
+:root {
+  --background: #fafafa; /* Egg White */
+  --foreground: #1f2937; /* Text Dark */
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-urbanist), sans-serif;
+}
+
+/* Custom Select Dropdown Styling */
+select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%232e7d32' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 1.25rem;
+  padding-right: 2.5rem !important;
+}
+
+select option {
+  padding: 12px 16px;
+  background-color: white;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 4px;
+}
+
+select option:hover,
+select option:focus,
+select option:checked {
+  background: linear-gradient(135deg, #2e7d32 0%, #43a047 100%);
+  color: white;
+  font-weight: 600;
+}
+
+select option:disabled {
+  color: #9ca3af;
+  background-color: #f3f4f6;
+}
