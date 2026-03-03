@@ -13,14 +13,25 @@ const productSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  originalPrice: {
+    type: Number,
+  },
+  weight: {
+    type: String,
+    default: '',
+  },
   category: {
     type: String,
-    enum: ['Chicken', 'Eggs'],
+    enum: ['Chicken', 'Eggs', 'Manure', 'Vegetables'],
     required: true,
   },
   imageUrl: {
     type: String,
-    required: true,
+    default: '',
+  },
+  stock: {
+    type: Number,
+    default: 0,
   },
   inStock: {
     type: Boolean,

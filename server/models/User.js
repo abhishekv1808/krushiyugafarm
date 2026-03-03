@@ -1,9 +1,13 @@
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
+  googleId: {
+    type: String,
+    sparse: true, // allows multiple null values (email/password users)
+  },
   name: {
     type: String,
-    required: true,
+    default: '',
   },
   email: {
     type: String,
@@ -12,16 +16,13 @@ const userSchema = new mongoose.Schema({
   },
   phoneNumber: {
     type: String,
-    required: true,
-    unique: true,
+    default: '',
   },
-  firebaseUid: {
-    type: String,
-    required: true,
-    unique: true,
+  passwordHash: {
+    type: String, // only set for email/password sign-ups
   },
   addresses: [{
-    type: String, // Simplified for now, can be object later
+    type: String,
   }],
   createdAt: {
     type: Date,

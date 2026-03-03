@@ -1,25 +1,37 @@
 const mongoose = require('mongoose');
 
 const orderSchema = new mongoose.Schema({
+  // Link to registered user (optional - for logged-in users)
   user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
+  },
+  // Customer info stored inline (always present)
+  customerName: {
+    type: String,
     required: true,
   },
-  products: [{
-    product: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Product',
-      required: true,
-    },
-    quantity: {
-      type: Number,
-      required: true,
-    },
-    price: {
-      type: Number,
-      required: true,
-    },
+  customerPhone: {
+    type: String,
+    required: true,
+  },
+  customerAltPhone: {
+    type: String,
+  },
+  // Supabase UID for linking to user (for "my orders" lookup)
+  supabaseUid: {
+    type: String,
+  },
+  // MongoDB user ID for lookup
+  userId: {
+    type: String,
+  },
+  // Order items stored inline
+  items: [{
+    productId: String,
+    productName: String,
+    price: Number,
+    quantity: Number,
   }],
   totalAmount: {
     type: Number,
@@ -38,8 +50,13 @@ const orderSchema = new mongoose.Schema({
     enum: ['Pending', 'Processing', 'Delivered', 'Cancelled'],
     default: 'Pending',
   },
+  paymentMethod: {
+    type: String,
+    enum: ['cod', 'online'],
+    default: 'cod',
+  },
   paymentScreenshot: {
-    type: String, // URL from Cloudinary
+    type: String,
   },
   createdAt: {
     type: Date,
