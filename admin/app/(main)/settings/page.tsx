@@ -1,27 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { CreditCard, QrCode, Banknote, Smartphone, AlertTriangle, CheckCircle, Loader2, Info } from 'lucide-react';
 
 const API_BASE = 'http://localhost:5000';
-
-function Toggle({ enabled, onChange, disabled }: { enabled: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={() => !disabled && onChange(!enabled)}
-      disabled={disabled}
-      className="relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none disabled:opacity-50"
-      style={{ background: enabled ? '#2e7d32' : '#d1d5db' }}
-      aria-checked={enabled}
-      role="switch"
-    >
-      <span
-        className="inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform"
-        style={{ transform: enabled ? 'translateX(22px)' : 'translateX(2px)' }}
-      />
-    </button>
-  );
-}
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState({ codEnabled: true, onlineEnabled: true });
@@ -44,7 +30,6 @@ export default function SettingsPage() {
   useEffect(() => { fetchSettings(); }, []);
 
   const handleToggle = async (key: 'codEnabled' | 'onlineEnabled', value: boolean) => {
-    // Prevent disabling both at once
     const next = { ...settings, [key]: value };
     if (!next.codEnabled && !next.onlineEnabled) {
       setError('At least one payment method must remain enabled.');
@@ -70,11 +55,11 @@ export default function SettingsPage() {
       } else {
         const data = await res.json();
         setError(data.message || 'Failed to save');
-        setSettings((prev) => ({ ...prev, [key]: !value })); // rollback
+        setSettings((prev) => ({ ...prev, [key]: !value }));
       }
     } catch {
       setError('Network error. Please try again.');
-      setSettings((prev) => ({ ...prev, [key]: !value })); // rollback
+      setSettings((prev) => ({ ...prev, [key]: !value }));
     } finally {
       setSaving(false);
     }
@@ -83,7 +68,7 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#2e7d32]" />
       </div>
     );
   }
@@ -93,127 +78,130 @@ export default function SettingsPage() {
       key: 'codEnabled' as const,
       title: 'Cash on Delivery',
       description: 'Customer pays in cash when the order arrives at their doorstep.',
-      icon: '💵',
+      icon: Banknote,
       tag: 'COD',
-      tagColor: '#16a34a',
-      tagBg: '#f0fdf4',
+      tagVariant: 'success' as const,
     },
     {
       key: 'onlineEnabled' as const,
       title: 'Online Payment (UPI / QR)',
       description: 'Customer scans the Krushiyuga Farm QR code and pays via PhonePe, GPay, Paytm, or BHIM.',
-      icon: '📱',
+      icon: Smartphone,
       tag: 'UPI',
-      tagColor: '#1d4ed8',
-      tagBg: '#eff6ff',
+      tagVariant: 'default' as const,
     },
   ];
 
   return (
-    <div className="space-y-8 max-w-2xl">
+    <div className="space-y-6 max-w-2xl">
       {/* Page header */}
       <div>
-        <h1 className="text-3xl font-bold text-dark font-heading">Settings</h1>
-        <p className="text-gray-500 mt-1">Manage payment methods and store configuration.</p>
+        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+        <p className="text-sm text-gray-500 mt-1">Manage payment methods and store configuration.</p>
       </div>
 
-      {/* Success / error banners */}
+      {/* Success banner */}
       {saveMsg && (
-        <div className="flex items-center gap-3 p-4 rounded-xl" style={{ background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
-          <span className="text-green-600 text-lg">✓</span>
-          <p className="text-sm font-semibold text-green-800">{saveMsg}</p>
-        </div>
-      )}
-      {error && (
-        <div className="flex items-center gap-3 p-4 rounded-xl" style={{ background: '#fef2f2', border: '1px solid #fecaca' }}>
-          <span className="text-red-500 text-lg">⚠️</span>
-          <p className="text-sm font-semibold text-red-700">{error}</p>
+        <div className="flex items-center gap-3 p-4 rounded-lg bg-green-50 border border-green-200">
+          <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0" />
+          <p className="text-sm font-medium text-green-800">{saveMsg}</p>
         </div>
       )}
 
-      {/* Payment Methods card */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100" style={{ background: '#f9fafb' }}>
+      {/* Error banner */}
+      {error && (
+        <div className="flex items-center gap-3 p-4 rounded-lg bg-red-50 border border-red-200">
+          <AlertTriangle className="h-5 w-5 text-red-500 flex-shrink-0" />
+          <p className="text-sm font-medium text-red-700">{error}</p>
+        </div>
+      )}
+
+      {/* Payment Methods Card */}
+      <Card>
+        <CardHeader className="pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: '#e8f5e9' }}>
-              <svg className="w-5 h-5" style={{ color: '#2e7d32' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-              </svg>
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#e8f5e9]">
+              <CreditCard className="h-5 w-5 text-[#2e7d32]" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-dark font-heading">Payment Methods</h2>
-              <p className="text-xs text-gray-400">Enable or disable payment options shown at checkout</p>
+              <CardTitle className="text-base">Payment Methods</CardTitle>
+              <CardDescription>Enable or disable payment options shown at checkout</CardDescription>
             </div>
           </div>
-        </div>
+        </CardHeader>
 
-        <div className="divide-y divide-gray-50">
-          {paymentMethods.map((method) => {
+        <Separator />
+
+        <CardContent className="p-0">
+          {paymentMethods.map((method, idx) => {
             const isEnabled = settings[method.key];
+            const Icon = method.icon;
             return (
-              <div key={method.key} className="flex items-center gap-4 px-6 py-5">
-                {/* Icon */}
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
-                  style={{ background: isEnabled ? '#f0fdf4' : '#f3f4f6' }}>
-                  {method.icon}
-                </div>
-
-                {/* Info */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <p className="text-sm font-bold text-dark">{method.title}</p>
-                    <span className="text-xs font-bold px-1.5 py-0.5 rounded"
-                      style={{ color: method.tagColor, background: method.tagBg }}>
-                      {method.tag}
-                    </span>
+              <div key={method.key}>
+                <div className="flex items-center gap-4 px-6 py-5">
+                  {/* Icon */}
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-xl flex-shrink-0 ${isEnabled ? 'bg-[#e8f5e9]' : 'bg-gray-100'}`}>
+                    <Icon className={`h-6 w-6 ${isEnabled ? 'text-[#2e7d32]' : 'text-gray-400'}`} />
                   </div>
-                  <p className="text-xs text-gray-400">{method.description}</p>
-                </div>
 
-                {/* Status badge + toggle */}
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="text-xs font-semibold"
-                    style={{ color: isEnabled ? '#16a34a' : '#9ca3af' }}>
-                    {isEnabled ? 'Enabled' : 'Disabled'}
-                  </span>
-                  <Toggle
-                    enabled={isEnabled}
-                    onChange={(v) => handleToggle(method.key, v)}
-                    disabled={saving}
-                  />
+                  {/* Info */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <p className="text-sm font-semibold text-gray-900">{method.title}</p>
+                      <Badge variant={method.tagVariant} className="text-[10px] px-1.5 py-0">
+                        {method.tag}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-gray-500 leading-relaxed">{method.description}</p>
+                  </div>
+
+                  {/* Status + Switch */}
+                  <div className="flex items-center gap-3 flex-shrink-0">
+                    <span className={`text-xs font-semibold ${isEnabled ? 'text-green-600' : 'text-gray-400'}`}>
+                      {isEnabled ? 'Enabled' : 'Disabled'}
+                    </span>
+                    <Switch
+                      checked={isEnabled}
+                      onCheckedChange={(v) => handleToggle(method.key, v)}
+                      disabled={saving}
+                      aria-label={`Toggle ${method.title}`}
+                    />
+                  </div>
                 </div>
+                {idx < paymentMethods.length - 1 && <Separator />}
               </div>
             );
           })}
-        </div>
+        </CardContent>
 
-        {/* Footer note */}
-        <div className="px-6 py-3 border-t border-gray-100" style={{ background: '#f9fafb' }}>
-          <p className="text-xs text-gray-400">
-            ⚠️ Changes take effect immediately. At least one payment method must stay enabled.
-          </p>
-        </div>
-      </div>
+        <Separator />
 
-      {/* QR Code preview */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100" style={{ background: '#f9fafb' }}>
+        <CardFooter className="py-3 px-6">
+          <div className="flex items-center gap-2 text-xs text-gray-400">
+            <Info className="h-3.5 w-3.5" />
+            <span>Changes take effect immediately. At least one payment method must stay enabled.</span>
+          </div>
+        </CardFooter>
+      </Card>
+
+      {/* QR Code Card */}
+      <Card>
+        <CardHeader className="pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: '#e8f5e9' }}>
-              <svg className="w-5 h-5" style={{ color: '#2e7d32' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-              </svg>
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#e8f5e9]">
+              <QrCode className="h-5 w-5 text-[#2e7d32]" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-dark font-heading">UPI QR Code</h2>
-              <p className="text-xs text-gray-400">This QR is shown to customers who choose online payment</p>
+              <CardTitle className="text-base">UPI QR Code</CardTitle>
+              <CardDescription>This QR is shown to customers who choose online payment</CardDescription>
             </div>
           </div>
-        </div>
-        <div className="p-6 flex flex-col items-center gap-4">
-          <div className="rounded-2xl p-3" style={{ border: '2px solid #2e7d32' }}>
+        </CardHeader>
+
+        <Separator />
+
+        <CardContent className="pt-6 flex flex-col items-center gap-4">
+          <div className="rounded-2xl p-3 border-2 border-[#2e7d32]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/krushiyuga farm - QR Code image.png"
@@ -223,17 +211,17 @@ export default function SettingsPage() {
               className="rounded-xl"
             />
           </div>
-          <p className="text-sm text-gray-500 text-center">
-            Krushiyuga Farm • UPI Payment QR
+          <p className="text-sm text-gray-600 font-medium text-center">
+            Krushiyuga Farm &bull; UPI Payment QR
           </p>
-          <div className="text-xs text-gray-400 text-center">
+          <div className="text-xs text-gray-400 text-center leading-relaxed">
             To update the QR code, replace the file{' '}
-            <code className="bg-gray-100 px-1 py-0.5 rounded text-xs">
+            <code className="bg-gray-100 px-1.5 py-0.5 rounded text-[11px] font-mono">
               client/public/krushiyuga farm - QR Code image.png
             </code>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

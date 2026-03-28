@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Loader2, Eye, EyeOff, LogIn, Sprout } from "lucide-react";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -59,96 +64,99 @@ export default function AdminLogin() {
 
       {/* Login Card */}
       <div className="relative z-10 w-full max-w-md mx-4">
-        <div className="bg-white/95 backdrop-blur-xl p-10 rounded-3xl shadow-2xl border border-white/20">
-          {/* Logo */}
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-primary to-green-600 shadow-lg mb-4 transform hover:scale-110 transition-transform duration-300">
-              <span className="text-4xl">🏡</span>
-            </div>
-            <h1 className="text-3xl font-extrabold bg-gradient-to-r from-primary via-green-600 to-emerald-600 bg-clip-text text-transparent mb-2">
-              Krushiyuga Admin
-            </h1>
-            <p className="text-gray-600 font-medium">Sign in to manage the farm</p>
-          </div>
-
-          {/* Error Message */}
-          {error && (
-            <div className="mb-5 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm text-center">
-              {error}
-            </div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={handleLogin} className="space-y-5">
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
-                <span className="text-lg">📧</span>
-                Email Address
-              </label>
-              <input
-                type="email"
-                required
-                className="block w-full rounded-xl border-2 border-gray-200 bg-gray-50/50 shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-white transition-all duration-200 sm:text-sm p-3.5 outline-none"
-                placeholder="admin@krushiyuga.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
-                <span className="text-lg">🔒</span>
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  className="block w-full rounded-xl border-2 border-gray-200 bg-gray-50/50 shadow-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-white transition-all duration-200 sm:text-sm p-3.5 pr-12 outline-none"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-primary transition-colors"
-                >
-                  {showPassword ? "👁️" : "👁️‍🗨️"}
-                </button>
+        <Card className="bg-white/95 backdrop-blur-xl shadow-2xl border-white/20 rounded-3xl overflow-hidden">
+          <CardHeader className="text-center pb-2 pt-10 px-10">
+            {/* Logo */}
+            <div className="flex justify-center mb-4">
+              <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-[#2e7d32] to-[#43a047] shadow-lg transform hover:scale-110 transition-transform duration-300">
+                <Sprout className="h-10 w-10 text-white" />
               </div>
             </div>
+            <h1 className="text-3xl font-extrabold bg-gradient-to-r from-[#2e7d32] via-green-600 to-emerald-600 bg-clip-text text-transparent mb-1">
+              Krushiyuga Admin
+            </h1>
+            <p className="text-gray-500 text-sm font-medium">Sign in to manage the farm</p>
+          </CardHeader>
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full flex justify-center items-center gap-2 py-3.5 px-4 border border-transparent rounded-xl shadow-lg text-base font-bold text-white bg-gradient-to-r from-primary via-green-600 to-emerald-600 hover:shadow-xl hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform active:scale-95"
-            >
-              {isLoading ? (
-                <>
-                  <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Signing in...
-                </>
-              ) : (
-                <>
-                  <span>Sign In</span>
-                  <span className="text-xl">→</span>
-                </>
-              )}
-            </button>
-          </form>
+          <CardContent className="px-10 pt-4 pb-2">
+            {/* Error Message */}
+            {error && (
+              <div className="mb-5 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm text-center font-medium">
+                {error}
+              </div>
+            )}
 
-          <div className="mt-8 text-center">
-            <p className="text-xs text-gray-500 flex items-center justify-center gap-1">
+            {/* Form */}
+            <form onSubmit={handleLogin} className="space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                  <span className="text-base">📧</span>
+                  Email Address
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  required
+                  placeholder="admin@krushiyuga.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="h-12 rounded-xl border-2 border-gray-200 bg-gray-50/50 focus:border-[#2e7d32] focus:ring-[#2e7d32]/20 text-sm"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                  <span className="text-base">🔒</span>
+                  Password
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="h-12 rounded-xl border-2 border-gray-200 bg-gray-50/50 focus:border-[#2e7d32] focus:ring-[#2e7d32]/20 text-sm pr-12"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#2e7d32] transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isLoading}
+                className="w-full h-12 rounded-xl bg-gradient-to-r from-[#2e7d32] via-green-600 to-emerald-600 hover:from-[#1b5e20] hover:via-green-700 hover:to-emerald-700 text-white font-bold text-base shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-95"
+              >
+                {isLoading ? (
+                  <span className="flex items-center gap-2">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Signing in...
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-2">
+                    <LogIn className="h-5 w-5" />
+                    Sign In
+                  </span>
+                )}
+              </Button>
+            </form>
+          </CardContent>
+
+          <CardFooter className="justify-center pb-8 pt-4">
+            <p className="text-xs text-gray-400 flex items-center gap-1.5">
               <span>🌿</span>
               <span>Powered by Krushiyuga Farm</span>
               <span>🌿</span>
             </p>
-          </div>
-        </div>
+          </CardFooter>
+        </Card>
 
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600 font-medium">Manage your farm with care and precision</p>

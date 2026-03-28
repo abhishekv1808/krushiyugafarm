@@ -34,6 +34,7 @@ export default function ProductCard({ product }: { product: ProductProps }) {
       price: product.price,
       imageUrl: product.imageUrl || '',
       weight: product.weight || '',
+      quantity,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);

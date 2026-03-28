@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Urbanist, Inter } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import { CartProvider } from "@/context/CartContext";
+import { AuthProvider } from "@/context/AuthContext";
+import PushNotificationManager from "@/components/PushNotificationManager";
+import PublicLayout from "@/components/layout/PublicLayout";
 
 const urbanist = Urbanist({
   variable: "--font-urbanist",
@@ -20,10 +22,6 @@ export const metadata: Metadata = {
   description: "Order fresh country chicken and eggs directly from our farm.",
 };
 
-import { CartProvider } from "@/context/CartContext";
-import { AuthProvider } from "@/context/AuthContext";
-import PushNotificationManager from "@/components/PushNotificationManager";
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -38,15 +36,10 @@ export default function RootLayout({
         <AuthProvider>
           <CartProvider>
             <PushNotificationManager />
-            <Header />
-            <main className="flex-grow">
-              {children}
-            </main>
-            <Footer />
+            <PublicLayout>{children}</PublicLayout>
           </CartProvider>
         </AuthProvider>
       </body>
     </html>
   );
 }
-

@@ -1,6 +1,17 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import {
+  ShoppingCart, Clock, CheckCircle2, DollarSign,
+  Search, RefreshCw, X, MapPin, Phone, User,
+  CreditCard, Camera, ChevronRight, Package, Eye,
+} from 'lucide-react';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -25,43 +36,13 @@ interface Order {
   createdAt: string;
 }
 
-/* ── Status helpers ───────────────────────────────────────────────── */
-const statusConfig: Record<string, { bg: string; text: string; dot: string; label: string }> = {
-  Pending:    { bg: '#fef9c3', text: '#92400e', dot: '#f59e0b', label: 'Pending' },
-  Processing: { bg: '#dbeafe', text: '#1e40af', dot: '#3b82f6', label: 'Processing' },
-  Delivered:  { bg: '#dcfce7', text: '#166534', dot: '#22c55e', label: 'Delivered' },
-  Cancelled:  { bg: '#fee2e2', text: '#991b1b', dot: '#ef4444', label: 'Cancelled' },
+const statusConfig: Record<string, { variant: 'success' | 'warning' | 'info' | 'destructive'; label: string }> = {
+  Pending: { variant: 'warning', label: 'Pending' },
+  Processing: { variant: 'info', label: 'Processing' },
+  Delivered: { variant: 'success', label: 'Delivered' },
+  Cancelled: { variant: 'destructive', label: 'Cancelled' },
 };
 
-function StatusBadge({ status }: { status: string }) {
-  const cfg = statusConfig[status] || statusConfig.Pending;
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold"
-      style={{ background: cfg.bg, color: cfg.text }}
-    >
-      <span className="w-1.5 h-1.5 rounded-full" style={{ background: cfg.dot }} />
-      {cfg.label}
-    </span>
-  );
-}
-
-/* ── Stat card ────────────────────────────────────────────────────── */
-function StatCard({ icon, label, value, color }: { icon: string; label: string; value: number | string; color: string }) {
-  return (
-    <div className="bg-white rounded-2xl border border-gray-100 p-5 flex items-center gap-4" style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-      <div className="w-11 h-11 rounded-xl flex items-center justify-center text-lg" style={{ background: color + '18', color }}>
-        {icon}
-      </div>
-      <div>
-        <p className="text-2xl font-bold text-gray-900">{value}</p>
-        <p className="text-xs text-gray-400 font-medium">{label}</p>
-      </div>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════════════ */
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -69,8 +50,6 @@ export default function OrdersPage() {
   const [showMapModal, setShowMapModal] = useState(false);
   const [showScreenshot, setShowScreenshot] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-
-  // Filters
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [paymentFilter, setPaymentFilter] = useState('all');
@@ -92,34 +71,26 @@ export default function OrdersPage() {
 
   useEffect(() => { fetchOrders(); }, []);
 
-  /* ── Filters ─────────────────────────────────────────────────── */
   const filtered = useMemo(() => {
     return orders.filter((o) => {
       if (statusFilter !== 'all' && o.status !== statusFilter) return false;
       if (paymentFilter !== 'all' && (o.paymentMethod || 'cod') !== paymentFilter) return false;
       if (search) {
         const q = search.toLowerCase();
-        const matchId = o._id.toLowerCase().includes(q);
-        const matchName = o.customerName.toLowerCase().includes(q);
-        const matchPhone = o.customerPhone.includes(q);
-        if (!matchId && !matchName && !matchPhone) return false;
+        if (!o._id.toLowerCase().includes(q) && !o.customerName.toLowerCase().includes(q) && !o.customerPhone.includes(q)) return false;
       }
       return true;
     });
   }, [orders, statusFilter, paymentFilter, search]);
 
-  /* ── Stats ───────────────────────────────────────────────────── */
   const stats = useMemo(() => {
     const total = orders.length;
     const pending = orders.filter((o) => o.status === 'Pending').length;
     const delivered = orders.filter((o) => o.status === 'Delivered').length;
-    const revenue = orders
-      .filter((o) => o.status !== 'Cancelled')
-      .reduce((s, o) => s + o.totalAmount, 0);
+    const revenue = orders.filter((o) => o.status !== 'Cancelled').reduce((s, o) => s + o.totalAmount, 0);
     return { total, pending, delivered, revenue };
   }, [orders]);
 
-  /* ── Status change ───────────────────────────────────────────── */
   const handleStatusChange = async (id: string, newStatus: string) => {
     setUpdatingId(id);
     try {
@@ -139,218 +110,198 @@ export default function OrdersPage() {
     }
   };
 
-  /* ── Loading ─────────────────────────────────────────────────── */
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-full animate-spin" style={{ border: '3px solid #e5e7eb', borderTopColor: '#2e7d32' }} />
+          <div className="w-10 h-10 rounded-full animate-spin border-4 border-gray-200 border-t-[#2e7d32]" />
           <p className="text-sm text-gray-400 font-medium">Loading orders…</p>
         </div>
       </div>
     );
   }
 
+  const statCards = [
+    { label: 'Total Orders', value: stats.total, icon: ShoppingCart, color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'border-l-indigo-500' },
+    { label: 'Pending', value: stats.pending, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-l-amber-500' },
+    { label: 'Delivered', value: stats.delivered, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-l-emerald-500' },
+    { label: 'Revenue', value: `₹${stats.revenue.toLocaleString('en-IN')}`, icon: DollarSign, color: 'text-[#2e7d32]', bg: 'bg-green-50', border: 'border-l-[#2e7d32]' },
+  ];
+
   return (
     <>
-      <style>{`
-        .order-grid{display:grid;grid-template-columns:repeat(1,1fr);gap:1rem}
-        @media(min-width:640px){.order-grid{grid-template-columns:repeat(2,1fr)}}
-        @media(min-width:1024px){.order-grid{grid-template-columns:repeat(4,1fr)}}
-        .orders-table-wrap{overflow-x:auto}
-        .detail-grid{display:grid;grid-template-columns:1fr;gap:1.5rem}
-        @media(min-width:768px){.detail-grid{grid-template-columns:1fr 1fr}}
-      `}</style>
-
-      {/* ── Header ──────────────────────────────────────────────── */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between mb-1">
-          <h1 className="text-2xl font-bold text-gray-900">Orders</h1>
-          <button
-            onClick={() => { setLoading(true); fetchOrders(); }}
-            className="flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-600 transition-colors"
-          >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-            Refresh
-          </button>
-        </div>
-        <p className="text-sm text-gray-400">Manage and track all customer orders</p>
-      </div>
-
-      {/* ── Stat Cards ──────────────────────────────────────────── */}
-      <div className="order-grid mb-8">
-        <StatCard icon="📦" label="Total Orders" value={stats.total} color="#6366f1" />
-        <StatCard icon="⏳" label="Pending" value={stats.pending} color="#f59e0b" />
-        <StatCard icon="✅" label="Delivered" value={stats.delivered} color="#22c55e" />
-        <StatCard icon="💰" label="Revenue" value={`₹${stats.revenue.toLocaleString('en-IN')}`} color="#2e7d32" />
-      </div>
-
-      {/* ── Filters Bar ─────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4 mb-6 flex flex-wrap gap-3 items-center" style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-        {/* Search */}
-        <div className="relative flex-1" style={{ minWidth: '200px' }}>
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input
-            type="text"
-            placeholder="Search by name, phone, or ID…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl bg-gray-50 focus:outline-none focus:bg-white focus:ring-2 transition-all"
-          />
-        </div>
-
-        {/* Status filter */}
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="text-sm border border-gray-200 rounded-xl px-3 py-2 bg-gray-50 focus:outline-none focus:bg-white"
-        >
-          <option value="all">All Status</option>
-          <option value="Pending">⏳ Pending</option>
-          <option value="Processing">🔄 Processing</option>
-          <option value="Delivered">✅ Delivered</option>
-          <option value="Cancelled">❌ Cancelled</option>
-        </select>
-
-        {/* Payment filter */}
-        <select
-          value={paymentFilter}
-          onChange={(e) => setPaymentFilter(e.target.value)}
-          className="text-sm border border-gray-200 rounded-xl px-3 py-2 bg-gray-50 focus:outline-none focus:bg-white"
-        >
-          <option value="all">All Payments</option>
-          <option value="cod">💵 COD</option>
-          <option value="online">📱 UPI</option>
-        </select>
-
-        {/* Result count */}
-        <span className="text-xs font-medium text-gray-400 ml-auto">
-          {filtered.length} of {orders.length} orders
-        </span>
-      </div>
-
-      {/* ── Orders Table ────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden" style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-        {filtered.length === 0 ? (
-          <div className="py-16 text-center">
-            <div className="text-4xl mb-3">📭</div>
-            <p className="text-gray-400 font-medium">No orders found</p>
-            <p className="text-xs text-gray-300 mt-1">Try adjusting your filters</p>
+      <div className="space-y-6 animate-fade-in">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 font-heading">Orders</h1>
+            <p className="text-sm text-gray-400">Manage and track all customer orders</p>
           </div>
-        ) : (
-          <div className="orders-table-wrap">
-            <table className="w-full">
-              <thead>
-                <tr style={{ background: '#f8fafc' }}>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Order</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Customer</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Items</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Amount</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Payment</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((order, idx) => (
-                  <tr
-                    key={order._id}
-                    className="group cursor-pointer transition-colors hover:bg-gray-50"
-                    style={{ borderBottom: idx < filtered.length - 1 ? '1px solid #f1f5f9' : 'none' }}
-                    onClick={() => { setSelectedOrder(order); }}
-                  >
-                    <td className="px-5 py-4 whitespace-nowrap">
-                      <span className="text-sm font-bold" style={{ color: '#2e7d32' }}>#{order._id.slice(-6).toUpperCase()}</span>
-                    </td>
-                    <td className="px-5 py-4 whitespace-nowrap">
-                      <p className="text-sm font-semibold text-gray-900">{order.customerName}</p>
-                      <p className="text-xs text-gray-400">{order.customerPhone}</p>
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="text-sm text-gray-600">
-                        {order.items.length === 1 ? (
-                          <span>{order.items[0].productName} <span className="text-gray-400">×{order.items[0].quantity}</span></span>
-                        ) : (
-                          <span>{order.items.length} items</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-5 py-4 whitespace-nowrap">
-                      <span className="text-sm font-bold text-gray-900">₹{order.totalAmount.toLocaleString('en-IN')}</span>
-                    </td>
-                    <td className="px-5 py-4 whitespace-nowrap">
-                      <span
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold"
-                        style={
-                          (order.paymentMethod || 'cod') === 'online'
-                            ? { background: '#eff6ff', color: '#1d4ed8' }
-                            : { background: '#fffbeb', color: '#92400e' }
-                        }
-                      >
-                        {(order.paymentMethod || 'cod') === 'online' ? '📱 UPI' : '💵 COD'}
-                      </span>
-                      {order.paymentScreenshot && <span className="ml-1" title="Screenshot attached">📸</span>}
-                    </td>
-                    <td className="px-5 py-4 whitespace-nowrap text-xs text-gray-400">
-                      {new Date(order.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
-                    </td>
-                    <td className="px-5 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                      <select
-                        value={order.status}
-                        onChange={(e) => handleStatusChange(order._id, e.target.value)}
-                        disabled={updatingId === order._id}
-                        className="text-xs font-bold rounded-full px-2.5 py-1 border-0 cursor-pointer disabled:opacity-50 focus:ring-2"
-                        style={{
-                          background: statusConfig[order.status]?.bg || '#f3f4f6',
-                          color: statusConfig[order.status]?.text || '#374151',
-                        }}
-                      >
-                        <option value="Pending">⏳ Pending</option>
-                        <option value="Processing">🔄 Processing</option>
-                        <option value="Delivered">✅ Delivered</option>
-                        <option value="Cancelled">❌ Cancelled</option>
-                      </select>
-                    </td>
-                    <td className="px-5 py-4 whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        onClick={() => setSelectedOrder(order)}
-                        className="text-xs font-bold px-3 py-1.5 rounded-lg transition-colors"
-                        style={{ color: '#2e7d32', background: '#f0fdf4' }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = '#dcfce7'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.background = '#f0fdf4'; }}
-                      >
-                        View →
-                      </button>
-                    </td>
+          <Button variant="outline" size="sm" onClick={() => { setLoading(true); fetchOrders(); }}>
+            <RefreshCw className="w-4 h-4 mr-1.5" /> Refresh
+          </Button>
+        </div>
+
+        {/* Stat Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {statCards.map((stat, i) => {
+            const Icon = stat.icon;
+            return (
+              <Card key={i} className={`border-l-4 ${stat.border} hover:shadow-md transition-shadow`}>
+                <CardContent className="p-5 flex items-center gap-4">
+                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${stat.bg}`}>
+                    <Icon className={`w-5 h-5 ${stat.color}`} />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
+                    <p className="text-xs text-gray-400 font-medium">{stat.label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+
+        {/* Filters */}
+        <Card>
+          <CardContent className="p-4 flex flex-wrap gap-3 items-center">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Input
+                placeholder="Search by name, phone, or ID…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-[160px]">
+                <SelectValue placeholder="All Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="Pending">Pending</SelectItem>
+                <SelectItem value="Processing">Processing</SelectItem>
+                <SelectItem value="Delivered">Delivered</SelectItem>
+                <SelectItem value="Cancelled">Cancelled</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+              <SelectTrigger className="w-[160px]">
+                <SelectValue placeholder="All Payments" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Payments</SelectItem>
+                <SelectItem value="cod">COD</SelectItem>
+                <SelectItem value="online">UPI</SelectItem>
+              </SelectContent>
+            </Select>
+            <span className="text-xs font-medium text-gray-400 ml-auto">
+              {filtered.length} of {orders.length} orders
+            </span>
+          </CardContent>
+        </Card>
+
+        {/* Orders Table */}
+        <Card className="overflow-hidden">
+          {filtered.length === 0 ? (
+            <div className="py-16 text-center">
+              <Package className="w-10 h-10 text-gray-200 mx-auto mb-3" />
+              <p className="text-gray-400 font-medium">No orders found</p>
+              <p className="text-xs text-gray-300 mt-1">Try adjusting your filters</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gray-50/80 border-b border-gray-100">
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Order</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Customer</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Items</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Amount</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Payment</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                    <th className="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {filtered.map((order, idx) => (
+                    <tr
+                      key={order._id}
+                      className="group cursor-pointer transition-colors hover:bg-gray-50/80 border-b border-gray-50 last:border-0"
+                      onClick={() => setSelectedOrder(order)}
+                    >
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <span className="text-sm font-bold text-[#2e7d32]">#{order._id.slice(-6).toUpperCase()}</span>
+                      </td>
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <p className="text-sm font-semibold text-gray-900">{order.customerName}</p>
+                        <p className="text-xs text-gray-400">{order.customerPhone}</p>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="text-sm text-gray-600">
+                          {order.items.length === 1
+                            ? <>{order.items[0].productName} <span className="text-gray-400">×{order.items[0].quantity}</span></>
+                            : <>{order.items.length} items</>}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <span className="text-sm font-bold text-gray-900">₹{order.totalAmount.toLocaleString('en-IN')}</span>
+                      </td>
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <Badge variant={(order.paymentMethod || 'cod') === 'online' ? 'info' : 'warning'}>
+                          {(order.paymentMethod || 'cod') === 'online' ? 'UPI' : 'COD'}
+                        </Badge>
+                        {order.paymentScreenshot && <Camera className="inline w-3.5 h-3.5 text-gray-400 ml-1" />}
+                      </td>
+                      <td className="px-5 py-4 whitespace-nowrap text-xs text-gray-400">
+                        {new Date(order.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      </td>
+                      <td className="px-5 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                        <select
+                          value={order.status}
+                          onChange={(e) => handleStatusChange(order._id, e.target.value)}
+                          disabled={updatingId === order._id}
+                          className="text-xs font-semibold rounded-full px-2.5 py-1 border-0 cursor-pointer disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#2e7d32]/20"
+                          style={{
+                            background: order.status === 'Delivered' ? '#dcfce7' : order.status === 'Pending' ? '#fef3c7' : order.status === 'Processing' ? '#dbeafe' : '#fee2e2',
+                            color: order.status === 'Delivered' ? '#166534' : order.status === 'Pending' ? '#92400e' : order.status === 'Processing' ? '#1e40af' : '#991b1b',
+                          }}
+                        >
+                          <option value="Pending">Pending</option>
+                          <option value="Processing">Processing</option>
+                          <option value="Delivered">Delivered</option>
+                          <option value="Cancelled">Cancelled</option>
+                        </select>
+                      </td>
+                      <td className="px-5 py-4 whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
+                        <Button variant="ghost" size="sm" onClick={() => setSelectedOrder(order)} className="text-[#2e7d32] hover:text-[#256b29] hover:bg-green-50">
+                          <Eye className="w-4 h-4 mr-1" /> View
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/* ORDER DETAIL SLIDE-OVER                                    */}
-      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* ORDER DETAIL SLIDE-OVER */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50" onClick={() => setSelectedOrder(null)}>
-          {/* Backdrop */}
-          <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(2px)' }} />
-
-          {/* Panel */}
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
           <div
-            className="absolute right-0 top-0 bottom-0 bg-white overflow-y-auto"
+            className="absolute right-0 top-0 bottom-0 bg-white overflow-y-auto animate-slide-in"
             style={{ width: '100%', maxWidth: '560px', boxShadow: '-8px 0 30px rgba(0,0,0,0.1)' }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold text-white" style={{ background: 'linear-gradient(135deg,#2e7d32,#43a047)' }}>
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold text-white bg-gradient-to-br from-[#2e7d32] to-[#43a047]">
                   #{selectedOrder._id.slice(-2).toUpperCase()}
                 </div>
                 <div>
@@ -362,44 +313,32 @@ export default function OrdersPage() {
                   </p>
                 </div>
               </div>
-              <button
-                onClick={() => setSelectedOrder(null)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
+              <Button variant="ghost" size="icon" onClick={() => setSelectedOrder(null)}>
+                <X className="w-5 h-5" />
+              </Button>
             </div>
 
-            <div className="px-6 py-6 space-y-6">
+            <div className="px-6 py-6 space-y-5">
               {/* Status + Payment badges */}
               <div className="flex items-center gap-2 flex-wrap">
-                <StatusBadge status={selectedOrder.status} />
-                <span
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold"
-                  style={
-                    (selectedOrder.paymentMethod || 'cod') === 'online'
-                      ? { background: '#dbeafe', color: '#1e40af' }
-                      : { background: '#fef3c7', color: '#92400e' }
-                  }
-                >
+                <Badge variant={statusConfig[selectedOrder.status]?.variant || 'secondary'} className="text-xs">
+                  {selectedOrder.status}
+                </Badge>
+                <Badge variant={(selectedOrder.paymentMethod || 'cod') === 'online' ? 'info' : 'warning'} className="text-xs">
                   {(selectedOrder.paymentMethod || 'cod') === 'online' ? '📱 UPI Payment' : '💵 Cash on Delivery'}
-                </span>
-                {selectedOrder.paymentScreenshot && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold" style={{ background: '#ede9fe', color: '#6d28d9' }}>
-                    📸 Screenshot
-                  </span>
-                )}
+                </Badge>
               </div>
 
-              {/* ── Customer Card ──────────────────────────────────── */}
-              <div className="rounded-2xl border border-gray-100 overflow-hidden">
-                <div className="px-5 py-3 flex items-center gap-2" style={{ background: '#f8fafc' }}>
-                  <span>👤</span>
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Customer</h3>
-                </div>
-                <div className="px-5 py-4 space-y-2">
+              {/* Customer Card */}
+              <Card>
+                <CardHeader className="pb-2 pt-4 px-4">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400">
+                    <User className="w-3.5 h-3.5" /> Customer
+                  </div>
+                </CardHeader>
+                <CardContent className="px-4 pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white" style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white bg-gradient-to-br from-indigo-500 to-purple-500">
                       {selectedOrder.customerName.charAt(0).toUpperCase()}
                     </div>
                     <div>
@@ -408,178 +347,147 @@ export default function OrdersPage() {
                     </div>
                   </div>
                   {selectedOrder.customerAltPhone && (
-                    <div className="flex items-center gap-2 text-sm text-gray-500 pl-[52px]">
-                      <span>📞</span>
-                      <span>Alt: {selectedOrder.customerAltPhone}</span>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mt-2 pl-[52px]">
+                      <Phone className="w-3.5 h-3.5" /> Alt: {selectedOrder.customerAltPhone}
                     </div>
                   )}
-                </div>
-              </div>
+                </CardContent>
+              </Card>
 
-              {/* ── Delivery Address Card ──────────────────────────── */}
+              {/* Delivery Address */}
               {(selectedOrder.shippingAddress?.address || selectedOrder.shippingAddress?.location?.lat) && (
-                <div className="rounded-2xl border border-gray-100 overflow-hidden">
-                  <div className="px-5 py-3 flex items-center gap-2" style={{ background: '#f8fafc' }}>
-                    <span>📍</span>
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Delivery Address</h3>
-                  </div>
-                  <div className="px-5 py-4">
+                <Card>
+                  <CardHeader className="pb-2 pt-4 px-4">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400">
+                      <MapPin className="w-3.5 h-3.5" /> Delivery Address
+                    </div>
+                  </CardHeader>
+                  <CardContent className="px-4 pb-4">
                     {selectedOrder.shippingAddress?.address && (
                       <p className="text-sm text-gray-700 leading-relaxed">{selectedOrder.shippingAddress.address}</p>
                     )}
                     {selectedOrder.shippingAddress?.location?.lat && (
-                      <button
-                        onClick={() => setShowMapModal(true)}
-                        className="mt-3 inline-flex items-center gap-2 text-sm font-semibold px-3 py-2 rounded-xl transition-colors"
-                        style={{ color: '#2e7d32', background: '#f0fdf4' }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = '#dcfce7'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.background = '#f0fdf4'; }}
-                      >
-                        🗺️ View on Map
-                      </button>
+                      <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowMapModal(true)}>
+                        <MapPin className="w-4 h-4 mr-1.5" /> View on Map
+                      </Button>
                     )}
-                  </div>
-                </div>
+                  </CardContent>
+                </Card>
               )}
 
-              {/* ── Items Card ─────────────────────────────────────── */}
-              <div className="rounded-2xl border border-gray-100 overflow-hidden">
-                <div className="px-5 py-3 flex items-center justify-between" style={{ background: '#f8fafc' }}>
-                  <div className="flex items-center gap-2">
-                    <span>🛒</span>
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Items Ordered</h3>
+              {/* Items Card */}
+              <Card>
+                <CardHeader className="pb-2 pt-4 px-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400">
+                      <ShoppingCart className="w-3.5 h-3.5" /> Items Ordered
+                    </div>
+                    <span className="text-xs font-bold text-gray-400">{selectedOrder.items.length} item{selectedOrder.items.length !== 1 ? 's' : ''}</span>
                   </div>
-                  <span className="text-xs font-bold text-gray-400">{selectedOrder.items.length} item{selectedOrder.items.length !== 1 ? 's' : ''}</span>
-                </div>
-                <div className="divide-y divide-gray-50">
-                  {selectedOrder.items.map((item, i) => (
-                    <div key={i} className="px-5 py-3 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold" style={{ background: '#f0fdf4', color: '#2e7d32' }}>
-                          {item.quantity}×
+                </CardHeader>
+                <CardContent className="px-0 pb-0">
+                  <div className="divide-y divide-gray-50">
+                    {selectedOrder.items.map((item, i) => (
+                      <div key={i} className="px-4 py-3 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold bg-green-50 text-[#2e7d32]">
+                            {item.quantity}×
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-gray-900">{item.productName}</p>
+                            <p className="text-xs text-gray-400">₹{item.price} each</p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-sm font-semibold text-gray-900">{item.productName}</p>
-                          <p className="text-xs text-gray-400">₹{item.price} each</p>
-                        </div>
+                        <span className="text-sm font-bold text-gray-900">₹{(item.price * item.quantity).toLocaleString('en-IN')}</span>
                       </div>
-                      <span className="text-sm font-bold text-gray-900">₹{(item.price * item.quantity).toLocaleString('en-IN')}</span>
-                    </div>
-                  ))}
-                </div>
-                {/* Total */}
-                <div className="px-5 py-4 flex items-center justify-between" style={{ background: '#f0fdf4' }}>
-                  <span className="text-sm font-bold text-gray-900">Total Amount</span>
-                  <span className="text-xl font-bold" style={{ color: '#2e7d32' }}>₹{selectedOrder.totalAmount.toLocaleString('en-IN')}</span>
-                </div>
-              </div>
-
-              {/* ── Payment Screenshot ─────────────────────────────── */}
-              {selectedOrder.paymentScreenshot && (
-                <div className="rounded-2xl border border-gray-100 overflow-hidden">
-                  <div className="px-5 py-3 flex items-center justify-between" style={{ background: '#f8fafc' }}>
-                    <div className="flex items-center gap-2">
-                      <span>📸</span>
-                      <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Payment Screenshot</h3>
-                    </div>
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: '#dbeafe', color: '#1d4ed8' }}>
-                      Uploaded by Customer
-                    </span>
+                    ))}
                   </div>
-                  <div className="p-5">
+                  <div className="px-4 py-4 flex items-center justify-between bg-green-50/60 border-t border-green-100">
+                    <span className="text-sm font-bold text-gray-900">Total Amount</span>
+                    <span className="text-xl font-bold text-[#2e7d32]">₹{selectedOrder.totalAmount.toLocaleString('en-IN')}</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Payment Screenshot */}
+              {selectedOrder.paymentScreenshot && (
+                <Card>
+                  <CardHeader className="pb-2 pt-4 px-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400">
+                        <Camera className="w-3.5 h-3.5" /> Payment Screenshot
+                      </div>
+                      <Badge variant="info">Uploaded</Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="px-4 pb-4">
                     <button
                       onClick={() => setShowScreenshot(true)}
-                      className="block rounded-xl overflow-hidden border-2 border-gray-200 hover:border-green-400 transition-all cursor-zoom-in"
+                      className="block rounded-xl overflow-hidden border-2 border-gray-200 hover:border-[#2e7d32] transition-all cursor-zoom-in"
                       style={{ maxWidth: '280px' }}
                     >
-                      <img
-                        src={selectedOrder.paymentScreenshot}
-                        alt="Payment screenshot"
-                        className="w-full h-auto"
-                        style={{ maxHeight: '300px', objectFit: 'contain', background: '#fafafa' }}
-                      />
+                      <img src={selectedOrder.paymentScreenshot} alt="Payment screenshot" className="w-full h-auto max-h-[300px] object-contain bg-gray-50" />
                     </button>
-                    <p className="text-xs text-gray-400 mt-2">Click to enlarge</p>
-                  </div>
-                </div>
+                  </CardContent>
+                </Card>
               )}
 
-              {/* ── Update Status ──────────────────────────────────── */}
-              <div className="rounded-2xl border border-gray-100 overflow-hidden">
-                <div className="px-5 py-3 flex items-center gap-2" style={{ background: '#f8fafc' }}>
-                  <span>⚡</span>
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Update Status</h3>
-                </div>
-                <div className="px-5 py-4">
+              {/* Update Status */}
+              <Card>
+                <CardHeader className="pb-2 pt-4 px-4">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400">
+                    ⚡ Update Status
+                  </div>
+                </CardHeader>
+                <CardContent className="px-4 pb-4">
                   <div className="flex gap-2 flex-wrap">
                     {['Pending', 'Processing', 'Delivered', 'Cancelled'].map((s) => {
-                      const cfg = statusConfig[s];
                       const active = selectedOrder.status === s;
+                      const cfg = statusConfig[s];
                       return (
-                        <button
+                        <Button
                           key={s}
+                          variant={active ? 'default' : 'outline'}
+                          size="sm"
                           onClick={() => handleStatusChange(selectedOrder._id, s)}
                           disabled={updatingId === selectedOrder._id || active}
-                          className="px-4 py-2 rounded-xl text-xs font-bold transition-all disabled:opacity-60"
-                          style={{
-                            background: active ? cfg.text : cfg.bg,
-                            color: active ? '#fff' : cfg.text,
-                            border: `2px solid ${active ? cfg.text : 'transparent'}`,
-                          }}
+                          className={active ? 'bg-[#2e7d32] hover:bg-[#256b29]' : ''}
                         >
-                          {active ? '● ' : ''}{cfg.label}
-                        </button>
+                          {active && '● '}{cfg.label}
+                        </Button>
                       );
                     })}
                   </div>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             </div>
 
             {/* Footer */}
             <div className="sticky bottom-0 bg-white border-t border-gray-100 px-6 py-4">
-              <button
-                onClick={() => setSelectedOrder(null)}
-                className="w-full py-3 rounded-xl font-bold text-white transition-all active:scale-[0.98]"
-                style={{ background: 'linear-gradient(135deg,#2e7d32,#43a047)', boxShadow: '0 4px 14px rgba(46,125,50,0.25)' }}
-              >
+              <Button className="w-full bg-[#2e7d32] hover:bg-[#256b29]" onClick={() => setSelectedOrder(null)}>
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/* MAP MODAL                                                  */}
-      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* MAP MODAL */}
       {showMapModal && selectedOrder?.shippingAddress?.location && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4"
-          style={{ background: 'rgba(0,0,0,0.6)' }}
-          onClick={() => setShowMapModal(false)}
-        >
-          <div
-            className="bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col"
-            style={{ width: '100%', maxWidth: '800px', height: '500px' }}
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60" onClick={() => setShowMapModal(false)}>
+          <div className="bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col w-full max-w-[800px] h-[500px]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <span>🗺️</span>
+                <MapPin className="w-4 h-4 text-[#2e7d32]" />
                 <h3 className="font-bold text-gray-900">{selectedOrder.customerName}&apos;s Location</h3>
               </div>
-              <button onClick={() => setShowMapModal(false)} className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-100">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
+              <Button variant="ghost" size="icon" onClick={() => setShowMapModal(false)}>
+                <X className="w-5 h-5" />
+              </Button>
             </div>
             <div className="flex-1">
               <iframe
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                loading="lazy"
-                allowFullScreen
+                width="100%" height="100%" style={{ border: 0 }} loading="lazy" allowFullScreen
                 referrerPolicy="no-referrer-when-downgrade"
                 src={`https://maps.google.com/maps?q=${selectedOrder.shippingAddress.location.lat},${selectedOrder.shippingAddress.location.lng}&z=15&output=embed`}
               />
@@ -588,27 +496,16 @@ export default function OrdersPage() {
         </div>
       )}
 
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/* SCREENSHOT LIGHTBOX                                        */}
-      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* SCREENSHOT LIGHTBOX */}
       {showScreenshot && selectedOrder?.paymentScreenshot && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center p-4"
-          style={{ background: 'rgba(0,0,0,0.85)' }}
-          onClick={() => setShowScreenshot(false)}
-        >
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85" onClick={() => setShowScreenshot(false)}>
           <div className="relative" style={{ maxWidth: '90vw', maxHeight: '90vh' }}>
-            <button
-              onClick={() => setShowScreenshot(false)}
-              className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white shadow-lg flex items-center justify-center text-gray-600 hover:text-gray-900 z-10"
-            >
-              ✕
-            </button>
+            <Button variant="secondary" size="icon" className="absolute -top-3 -right-3 rounded-full shadow-lg z-10" onClick={() => setShowScreenshot(false)}>
+              <X className="w-4 h-4" />
+            </Button>
             <img
-              src={selectedOrder.paymentScreenshot}
-              alt="Payment screenshot full view"
-              className="rounded-xl shadow-2xl"
-              style={{ maxWidth: '100%', maxHeight: '85vh', objectFit: 'contain' }}
+              src={selectedOrder.paymentScreenshot} alt="Payment screenshot full view"
+              className="rounded-xl shadow-2xl max-w-full max-h-[85vh] object-contain"
               onClick={(e) => e.stopPropagation()}
             />
           </div>

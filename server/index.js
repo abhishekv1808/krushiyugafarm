@@ -47,6 +47,11 @@ app.get("/", (_req, res) => {
   res.send("Krushiyuga Farm API is running");
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+// Start server only when run directly (not as a Vercel serverless function)
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;

@@ -133,34 +133,71 @@ function QRPaymentScreen({
 
       {/* UPI app icons */}
       <div className="flex justify-center gap-5">
-        {[
-          { name: 'PhonePe', emoji: '💜' },
-          { name: 'GPay', emoji: '🔵' },
-          { name: 'Paytm', emoji: '🔷' },
-          { name: 'BHIM', emoji: '🇮🇳' },
-        ].map((app) => (
-          <div key={app.name} className="flex flex-col items-center gap-1">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style={{ background: '#f3f4f6' }}>
-              {app.emoji}
-            </div>
-            <span className="text-xs text-gray-400">{app.name}</span>
+        {/* PhonePe */}
+        <div className="flex flex-col items-center gap-1">
+          <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" className="w-full h-full">
+              <rect width="40" height="40" rx="10" fill="#5F259F"/>
+              <path fill="white" fillRule="evenodd" d="M15 29V12h7c3.3 0 6 2.7 6 6s-2.7 6-6 6h-4v5h-3zm3-8h4c1.7 0 3-1.3 3-3s-1.3-3-3-3h-4v6z"/>
+            </svg>
           </div>
-        ))}
+          <span className="text-xs text-gray-400">PhonePe</span>
+        </div>
+        {/* Google Pay */}
+        <div className="flex flex-col items-center gap-1">
+          <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 border border-gray-100">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" className="w-full h-full">
+              <rect width="40" height="40" rx="10" fill="white"/>
+              <path fill="#4285F4" d="M29.5 20.3c0-.7-.1-1.4-.2-2H20v3.5h5.3c-.2 1.1-.9 2.1-1.9 2.8v2.4h3.1c1.9-1.7 2.9-4.3 2.9-6.7z"/>
+              <path fill="#34A853" d="M20 31c2.7 0 4.9-.9 6.5-2.4l-3.1-2.4c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.7-5.6-4.1h-3.2v2.5C13.1 28.8 16.3 31 20 31z"/>
+              <path fill="#FBBC05" d="M14.4 23c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2v-2.5h-3.2C10.4 17.9 10 19 10 20s.4 2.1 1.2 3l3.2-2.5z"/>
+              <path fill="#EA4335" d="M20 13.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8C24.9 11.9 22.6 11 20 11c-3.7 0-7 2.2-8.8 5.5l3.2 2.5c.8-2.4 3-4.1 5.6-4.1z"/>
+            </svg>
+          </div>
+          <span className="text-xs text-gray-400">GPay</span>
+        </div>
+        {/* Paytm */}
+        <div className="flex flex-col items-center gap-1">
+          <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" className="w-full h-full">
+              <rect width="40" height="40" rx="10" fill="#002970"/>
+              <rect x="8" y="14" width="24" height="14" rx="3" fill="#00BAF2"/>
+              <text x="20" y="24" fontFamily="Arial, sans-serif" fontWeight="bold" fontSize="9" fill="white" textAnchor="middle">paytm</text>
+            </svg>
+          </div>
+          <span className="text-xs text-gray-400">Paytm</span>
+        </div>
+        {/* BHIM */}
+        <div className="flex flex-col items-center gap-1">
+          <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" className="w-full h-full">
+              <rect width="40" height="40" rx="10" fill="#00569F"/>
+              <text x="20" y="21" fontFamily="Arial, sans-serif" fontWeight="bold" fontSize="11" fill="white" textAnchor="middle">BHIM</text>
+              <text x="20" y="31" fontFamily="Arial, sans-serif" fontSize="7" fontWeight="600" fill="#93C5FD" textAnchor="middle">UPI</text>
+            </svg>
+          </div>
+          <span className="text-xs text-gray-400">BHIM</span>
+        </div>
       </div>
 
-      {/* Screenshot Upload (Optional) */}
-      <div className="rounded-xl p-4 space-y-3" style={{ background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
+      {/* Screenshot Upload — Required */}
+      <div className="rounded-xl p-4 space-y-3" style={{ background: screenshotFile ? '#f0fdf4' : '#fffbeb', border: screenshotFile ? '1px solid #bbf7d0' : '1px solid #fde68a' }}>
         <div className="flex items-center gap-2">
           <span className="text-lg">📸</span>
           <div>
-            <p className="text-sm font-semibold text-dark">Upload Payment Screenshot</p>
-            <p className="text-xs text-gray-500">Optional — helps us verify your payment faster</p>
+            <p className="text-sm font-semibold text-dark">
+              Upload Payment Screenshot
+              <span className="ml-1 text-red-500 text-xs font-bold">*Required</span>
+            </p>
+            <p className="text-xs" style={{ color: screenshotFile ? '#16a34a' : '#92400e' }}>
+              {screenshotFile ? '✓ Screenshot ready — you can now confirm' : 'Upload your payment screenshot to proceed'}
+            </p>
           </div>
         </div>
 
         {!screenshotPreview ? (
-          <label className="flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed cursor-pointer transition-all hover:border-green-400 hover:bg-green-50"
-            style={{ borderColor: '#a7f3d0' }}>
+          <label className="flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed cursor-pointer transition-all hover:bg-amber-50"
+            style={{ borderColor: '#fbbf24' }}>
             <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
@@ -187,15 +224,6 @@ function QRPaymentScreen({
         )}
       </div>
 
-      {/* Warning notice */}
-      <div className="rounded-xl p-3 flex gap-3 items-start" style={{ background: '#fffbeb', border: '1px solid #fde68a' }}>
-        <span className="text-lg">⚠️</span>
-        <p className="text-xs text-yellow-800">
-          After paying, click <strong>&quot;I have Paid — Confirm Order&quot;</strong> below.
-          Our team will verify the payment and confirm your delivery.
-        </p>
-      </div>
-
       <div className="flex gap-3">
         <button
           type="button"
@@ -207,8 +235,8 @@ function QRPaymentScreen({
         <button
           type="button"
           onClick={onPaid}
-          disabled={uploadingScreenshot}
-          className="flex-grow py-3 rounded-xl font-bold text-white transition-all active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2"
+          disabled={uploadingScreenshot || !screenshotFile}
+          className="flex-grow py-3 rounded-xl font-bold text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           style={{ background: 'linear-gradient(135deg,#2e7d32,#43a047)', boxShadow: '0 4px 14px rgba(46,125,50,0.3)' }}
         >
           {uploadingScreenshot ? (
@@ -219,7 +247,7 @@ function QRPaymentScreen({
               </svg>
               Uploading…
             </>
-          ) : '✓ I have Paid — Confirm Order'}
+          ) : !screenshotFile ? '📸 Upload Screenshot to Continue' : '✓ I have Paid — Confirm Order'}
         </button>
       </div>
     </div>

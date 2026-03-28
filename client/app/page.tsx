@@ -8,91 +8,89 @@ import FeaturedProducts from "@/components/FeaturedProducts";
 export default function Home() {
   return (
     <div className="flex flex-col pb-0">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-green-50 via-white to-yellow-50 py-20 lg:py-28">
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-green-200/30 rounded-full blur-3xl" />
-        <div className="absolute -bottom-32 -right-32 w-[28rem] h-[28rem] bg-yellow-200/20 rounded-full blur-3xl" />
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: "radial-gradient(#2E7D32 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
+      {/* Hero Section — Video Background */}
+      <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden">
+        {/* Background Video */}
+        <video
+          className="absolute inset-0 w-full h-full object-cover"
+          src="/videos/Chickens_roaming_on_202603231022.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
         />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div className="text-center lg:text-left">
-              <span className="inline-flex items-center gap-1.5 py-1.5 px-4 rounded-full bg-green-100/80 text-primary font-semibold text-sm mb-6 tracking-wide uppercase backdrop-blur-sm border border-green-200/50">
-                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                100% Organic & Fresh
-              </span>
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-dark mb-6 leading-[1.08] font-heading">
-                Organic Fresh <br />
-                <span className="text-primary relative">
-                  Country Eggs
-                  <svg className="absolute -bottom-2 left-0 w-full h-3 text-yellow-400/60" viewBox="0 0 200 12" preserveAspectRatio="none">
-                    <path d="M0 8 Q50 0 100 6 T200 4" stroke="currentColor" strokeWidth="3" fill="none" />
-                  </svg>
-                </span>{" "}
-                <br />
-                For Your Health
-              </h1>
-              <p className="text-lg text-gray-600 mb-8 leading-relaxed max-w-lg mx-auto lg:mx-0">
-                Direct from our free-range farm to your kitchen. Rich in
-                protein, chemical-free, and delivered fresh daily.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                <Link href="/products">
-                  <Button
-                    size="lg"
-                    className="px-8 py-4 text-lg rounded-full shadow-lg shadow-green-200/50 hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300"
-                  >
-                    SHOP NOW
-                  </Button>
-                </Link>
-                <Link href="/about">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="px-8 py-4 text-lg rounded-full border-2 hover:bg-green-50 transition-all duration-300"
-                  >
-                    KNOW MORE
-                  </Button>
-                </Link>
-              </div>
+        {/* Layered overlay: dark top & bottom, lighter in middle so video reads well */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/75" />
+        {/* Subtle green tint to tie in brand color */}
+        <div className="absolute inset-0 bg-[#1b5e20]/20" />
 
-              <div className="mt-10 flex items-center gap-6 justify-center lg:justify-start flex-wrap">
-                {["Free Delivery", "No Chemicals", "Farm Fresh"].map((badge) => (
-                  <div key={badge} className="flex items-center gap-2 text-sm text-gray-500">
-                    <span className="flex items-center justify-center w-8 h-8 rounded-full bg-green-100 text-primary text-xs font-bold">
-                      ✓
-                    </span>
-                    {badge}
-                  </div>
-                ))}
-              </div>
-            </div>
+        {/* Content */}
+        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white py-32">
+          {/* Badge */}
+          <span className="inline-flex items-center gap-2 py-1.5 px-5 rounded-full bg-white/10 text-white font-semibold text-sm mb-8 tracking-widest uppercase backdrop-blur-sm border border-white/20">
+            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+            100% Free-Range &amp; Organic
+          </span>
 
-            <div className="relative flex justify-center">
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[110%] h-[110%] bg-green-400/8 rounded-full blur-3xl" />
-              <div className="relative bg-white p-5 rounded-3xl shadow-xl shadow-gray-200/60 transform rotate-2 hover:rotate-0 transition-transform duration-500 max-w-md w-full">
-                <div className="aspect-square bg-gradient-to-br from-green-50 to-yellow-50 rounded-2xl overflow-hidden flex items-center justify-center p-8">
-                  <Image
-                    src="/product.svg"
-                    alt="Fresh country eggs basket"
-                    width={320}
-                    height={320}
-                    className="object-contain drop-shadow-lg"
-                  />
-                </div>
-                <div className="absolute -top-5 -right-5 bg-gradient-to-br from-yellow-400 to-amber-500 text-dark font-bold w-24 h-24 rounded-full flex flex-col items-center justify-center shadow-lg shadow-yellow-300/40 rotate-12 border-4 border-white">
-                  <span className="text-[10px] uppercase tracking-wider font-semibold opacity-80">Only</span>
-                  <span className="text-2xl font-extrabold">₹120</span>
-                </div>
-              </div>
-            </div>
+          {/* Headline */}
+          <h1 className="text-5xl md:text-6xl lg:text-[5.5rem] font-extrabold mb-6 leading-[1.06] font-heading drop-shadow-lg">
+            Where Happy Hens
+            <br />
+            <span className="text-yellow-400 relative inline-block">
+              Roam Free
+              <svg
+                className="absolute -bottom-2 left-0 w-full h-3 text-yellow-400/70"
+                viewBox="0 0 200 12"
+                preserveAspectRatio="none"
+              >
+                <path d="M0 8 Q50 0 100 6 T200 4" stroke="currentColor" strokeWidth="3" fill="none" />
+              </svg>
+            </span>
+          </h1>
+
+          {/* Sub-headline */}
+          <p className="text-lg md:text-xl text-white/80 mb-10 leading-relaxed max-w-2xl mx-auto">
+            Our chickens graze freely on open pastures — raised naturally, without antibiotics
+            or chemicals. Pure farm eggs collected daily and delivered straight to your kitchen.
+          </p>
+
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-14">
+            <Link href="/products">
+              <Button
+                size="lg"
+                className="px-10 py-4 text-lg rounded-full shadow-lg shadow-green-900/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+              >
+                Shop Now
+              </Button>
+            </Link>
+            <Link href="/about">
+              <button className="inline-flex items-center justify-center px-10 py-4 text-lg font-semibold rounded-full border-2 border-white text-white hover:bg-white hover:text-green-800 transition-all duration-300">
+                Know More
+              </button>
+            </Link>
           </div>
+
+          {/* Trust badges */}
+          <div className="flex items-center gap-6 justify-center flex-wrap">
+            {["Free Delivery", "No Chemicals", "Farm Fresh", "Daily Collection"].map((badge) => (
+              <div key={badge} className="flex items-center gap-2 text-sm text-white/75">
+                <span className="flex items-center justify-center w-6 h-6 rounded-full bg-green-500/70 backdrop-blur-sm text-white text-xs font-bold border border-green-400/50">
+                  ✓
+                </span>
+                {badge}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Scroll indicator */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 text-white/50 animate-bounce">
+          <span className="text-[10px] tracking-widest uppercase">Scroll</span>
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
         </div>
       </section>
 
@@ -361,44 +359,113 @@ export default function Home() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-20 bg-gradient-to-br from-yellow-50 via-white to-green-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <span className="inline-block px-3 py-1 rounded-full bg-yellow-100 text-amber-700 text-xs font-bold uppercase tracking-widest mb-3">
-              ⭐ Reviews
+      <section className="py-24 bg-[#0f1f0f] relative overflow-hidden">
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-green-900/40 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-yellow-900/20 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Header */}
+          <div className="text-center mb-16">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest mb-4 border bg-yellow-400/10 text-yellow-400 border-yellow-400/20">
+              &#9733; Customer Reviews
             </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-dark mb-4 font-heading">
+            <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-4 font-heading">
               What Our Customers Say
             </h2>
-            <p className="text-gray-500 max-w-xl mx-auto">
+            <p className="text-gray-400 max-w-xl mx-auto text-lg">
               Trusted by hundreds of families across Karnataka.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              { name: "Amit S.", text: "The eggs are so fresh and tasty! My kids love them and I feel good knowing they're chemical-free.", role: "Parent & Customer", rating: 5 },
-              { name: "Priya R.", text: "Super fast delivery and amazing quality. I switched from store eggs and will never go back!", role: "Regular Customer", rating: 5 },
-              { name: "Dr. Mehta", text: "As a nutritionist, I recommend Krushiyuga eggs to all my clients. The difference is real.", role: "Nutritionist", rating: 5 },
-            ].map((r, i) => (
-              <div key={i} className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 relative group">
-                <div className="absolute top-6 right-6 text-5xl text-green-100 font-serif leading-none select-none">“</div>
-                <div className="flex items-center gap-4 mb-5">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
-                    <Icon name="user" className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <div className="font-bold text-dark">{r.name}</div>
-                    <div className="text-xs text-gray-400">{r.role}</div>
-                  </div>
-                </div>
-                <p className="text-gray-600 leading-relaxed mb-5">“{r.text}”</p>
-                <div className="flex items-center gap-0.5 text-yellow-400 text-lg">
-                  {Array.from({ length: r.rating }).map((_, k) => (
-                    <span key={k}>★</span>
-                  ))}
+
+          {/* Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+            {/* Card 1 */}
+            <div className="relative rounded-2xl p-7 flex flex-col gap-5 transition-all duration-300 hover:-translate-y-1 border bg-white/5 border-white/10">
+              <span className="absolute top-5 right-6 text-7xl leading-none font-serif select-none text-white/5">&ldquo;</span>
+              <div className="flex items-center gap-0.5">
+                {Array.from({ length: 5 }).map((_, k) => (
+                  <svg key={k} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-base leading-relaxed flex-1 text-gray-300">
+                &ldquo;The eggs are so fresh and tasty! My kids love them and I feel good knowing they&apos;re chemical-free.&rdquo;
+              </p>
+              <div className="h-px bg-white/10" />
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0 bg-gradient-to-br from-green-700 to-green-900">AS</div>
+                <div>
+                  <div className="font-semibold text-sm text-gray-100">Amit S.</div>
+                  <div className="text-xs text-gray-500">Parent &amp; Customer</div>
                 </div>
               </div>
-            ))}
+            </div>
+
+            {/* Card 2 — Featured */}
+            <div className="relative rounded-2xl p-7 flex flex-col gap-5 transition-all duration-300 hover:-translate-y-1 bg-[#2e7d32] scale-[1.03] shadow-2xl ring-1 ring-green-400/30">
+              <span className="absolute top-5 right-6 text-7xl leading-none font-serif select-none text-white/10">&ldquo;</span>
+              <div className="flex items-center gap-0.5">
+                {Array.from({ length: 5 }).map((_, k) => (
+                  <svg key={k} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-base leading-relaxed flex-1 text-white/90">
+                &ldquo;Super fast delivery and amazing quality. I switched from store eggs and will never go back!&rdquo;
+              </p>
+              <div className="h-px bg-white/20" />
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0 bg-gradient-to-br from-amber-700 to-amber-900">PR</div>
+                <div>
+                  <div className="font-semibold text-sm text-white">Priya R.</div>
+                  <div className="text-xs text-green-100">Regular Customer</div>
+                </div>
+                <span className="ml-auto text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded-full bg-white/20">
+                  Top Review
+                </span>
+              </div>
+            </div>
+
+            {/* Card 3 */}
+            <div className="relative rounded-2xl p-7 flex flex-col gap-5 transition-all duration-300 hover:-translate-y-1 border bg-white/5 border-white/10">
+              <span className="absolute top-5 right-6 text-7xl leading-none font-serif select-none text-white/5">&ldquo;</span>
+              <div className="flex items-center gap-0.5">
+                {Array.from({ length: 5 }).map((_, k) => (
+                  <svg key={k} className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <p className="text-base leading-relaxed flex-1 text-gray-300">
+                &ldquo;As a nutritionist, I recommend Krushiyuga eggs to all my clients. The difference is real.&rdquo;
+              </p>
+              <div className="h-px bg-white/10" />
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0 bg-gradient-to-br from-teal-700 to-teal-900">DM</div>
+                <div>
+                  <div className="font-semibold text-sm text-gray-100">Dr. Mehta</div>
+                  <div className="text-xs text-gray-500">Nutritionist</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom stat bar */}
+          <div className="mt-14 grid grid-cols-3 rounded-2xl overflow-hidden border border-white/10">
+            <div className="flex flex-col items-center py-6 px-4 text-center border-r border-white/10">
+              <span className="text-2xl md:text-3xl font-extrabold text-white">500+</span>
+              <span className="text-xs text-gray-500 mt-1 uppercase tracking-wide">Happy Customers</span>
+            </div>
+            <div className="flex flex-col items-center py-6 px-4 text-center border-r border-white/10">
+              <span className="text-2xl md:text-3xl font-extrabold text-white">4.9 / 5</span>
+              <span className="text-xs text-gray-500 mt-1 uppercase tracking-wide">Average Rating</span>
+            </div>
+            <div className="flex flex-col items-center py-6 px-4 text-center">
+              <span className="text-2xl md:text-3xl font-extrabold text-white">100%</span>
+              <span className="text-xs text-gray-500 mt-1 uppercase tracking-wide">Would Recommend</span>
+            </div>
           </div>
         </div>
       </section>
